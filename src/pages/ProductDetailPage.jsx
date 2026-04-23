@@ -1,22 +1,38 @@
 import { useParams, useNavigate, Link } from "react-router";
+import { useState, useEffect } from "react";
+
+const URL = import.meta.env.VITE_SUPABASE_URL;
+const headers = {
+  apikey: import.meta.env.VITE_SUPABASE_APIKEY,
+  "Content-Type": "application/json",
+};
 
 export default function ProductDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const product = {
-    id,
-    title: "Starter Product",
-    price: 0,
-    image: "",
-  };
+  const [product, setProduct] = useState(null);
+
+  useEffect(() => {
+    async function loadProduct() {
+      const response = await fetch(`${URL}?id=eq.${id}`, { headers });
+      const data = await response.json();
+      setProduct(data[0]);
+    }
+    loadProduct();
+  }, [id]);
 
   async function handleDelete() {
     const confirmed = window.confirm("Delete this product?");
     if (confirmed) {
-      // TODO (Trin 5): Implementer DELETE med fetch til `${URL}?id=eq.${id}`.
+      await fetch(`${URL}?id=eq.${id}`, {
+        method: "DELETE",
+        headers,
+      });
       navigate("/");
     }
   }
+
+  if (!product) return <p className="status-msg">Loading…</p>;
 
   return (
     <main className="app">
